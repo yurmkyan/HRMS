@@ -1,0 +1,37 @@
+# Local secrets and configuration
+.env
+.env.*
+!.env.example
+
+/config/config.local.php
+/config/config.portable.php
+
+# Dependencies
+/vendor/
+/node_modules/
+
+# Local databases and user data
+/data/
+/uploads/avatars/*
+!/uploads/avatars/.gitkeep
+
+*.sqlite
+*.sqlite3
+*.db
+*.log
+*.bak
+*.backup
+*.dump
+
+# Build output
+/dist/
+/build/portable/
+/build/payload.zip
+
+# IDE and OS files
+/.vscode/
+/.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
