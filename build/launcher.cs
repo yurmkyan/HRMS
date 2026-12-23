@@ -13,7 +13,7 @@ using System.Windows.Forms;
 
 static class Program
 {
-    const string Version = "1.1.1";
+    const string Version = "1.1.3";
 
     static SynchronizationContext ui;
     static NotifyIcon tray;

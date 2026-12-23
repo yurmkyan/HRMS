@@ -26,7 +26,7 @@ if (!$stateOk || $code === '') {
     redirect('login.php');
 }
 
-$profile = oauth_fetch_profile($provider, $code);
+$profile = oauth_fetch_profile($provider, $code, (string)($saved['verifier'] ?? ''));
 if (!$profile) {
     flash_set('danger', t('Не удалось войти через Google. Попробуйте ещё раз.'));
     redirect('login.php');

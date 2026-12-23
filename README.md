@@ -20,10 +20,10 @@
 mysql -u root -p < database/schema.sql
 ```
 
-Создастся база `hrms_db` и админ: **admin@hrms.local / Admin123!**
+Создастся база `hrms_db` и админ: **admin@example.com / Demo123!**
 
 Демо-данные по желанию: `mysql -u root -p < database/seed.sql`
-(пароль у всех демо-аккаунтов `Demo123!`: hr@hrms.local, manager@hrms.local, employee@hrms.local и т.д.)
+(пароль у всех демо-аккаунтов `Demo123!`: hr@example.com, manager@example.com, employee1@example.com и т.д.)
 
 2. Подключение к БД — в `config/config.php` (DB_HOST, DB_USER, DB_PASS).
 Если сайт живёт в подпапке, там же задать `BASE_URL`, например `/hrms`.
@@ -81,8 +81,10 @@ define('HRMS_SMTP_SECURE', 'tls');
 `%LOCALAPPDATA%\HRMSPortable`, там же лежат база и все данные. Окно отдельное,
 без адресной строки, управление через значок в трее. Закрыл окно — сервер остановился.
 
-Google-вход в сборке работает, но в redirect URIs надо добавить
-`http://127.0.0.1:8090/oauth/callback.php` (если порт занят, лаунчер возьмёт следующий свободный).
+Демо-вход: **admin@example.com / Demo123!**
+
+Google-вход работает, если перед сборкой создать `config/config.portable.php` с ключами OAuth-клиента типа **Desktop app**
+(ключи от Web application туда класть нельзя). Нужен интернет. Новый аккаунт в портативной версии активируется сразу.
 Сброс пароля по почте в портативной версии не работает — SMTP в сборку не кладу.
 
 Собрать самому:
@@ -120,6 +122,4 @@ mysql -u root -p hrms_db < database/migration_auth.sql
 - Зарплата считается по окладу за период, можно добавлять бонусы и удержания
 
 Используйте как хотите.
-[Privacy Policy](PRIVACY.md)
-
 [Privacy Policy](PRIVACY.md)

@@ -26,12 +26,17 @@ function oauth_authorize_url(string $provider): string {
     $p = oauth_providers()[$provider];
     $state = bin2hex(random_bytes(24));
     $_SESSION['oauth_state'] = ['value' => $state, 'provider' => $provider, 'created' => time()];
+    $verifier = bin2hex(random_bytes(32));
+    $_SESSION['oauth_state']['verifier'] = $verifier;
+    $challenge = rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '=');
     return $p['auth_url'] . '?' . http_build_query([
         'client_id' => $p['client_id'],
         'redirect_uri' => oauth_redirect_uri($provider),
         'response_type' => 'code',
         'scope' => $p['scope'],
         'state' => $state,
+        'code_challenge' => $challenge,
+        'code_challenge_method' => 'S256',
         'prompt' => 'select_account',
     ]);
 }
@@ -68,12 +73,13 @@ function oauth_http(string $url, ?array $post = null, ?string $bearer = null): ?
     return $json;
 }
 
-function oauth_fetch_profile(string $provider, string $code): ?array {
+function oauth_fetch_profile(string $provider, string $code, string $verifier): ?array {
     $p = oauth_providers()[$provider];
     $token = oauth_http($p['token_url'], [
         'client_id' => $p['client_id'],
         'client_secret' => $p['client_secret'],
         'code' => $code,
+        'code_verifier' => $verifier,
         'grant_type' => 'authorization_code',
         'redirect_uri' => oauth_redirect_uri($provider),
     ]);
@@ -119,6 +125,8 @@ function oauth_resolve_user(PDO $pdo, string $provider, array $profile): array {
     }
 
     if (!$user) {
+        // в портативной версии база локальная, поэтому новый аккаунт сразу активен
+        $portable = getenv('HRMS_PORTABLE') === '1';
         if (!REGISTRATION_ENABLED) {
             return ['status' => 'disabled'];
         }
@@ -126,8 +134,8 @@ function oauth_resolve_user(PDO $pdo, string $provider, array $profile): array {
         $name = $profile['name'] !== '' ? $profile['name'] : strstr($profile['email'], '@', true);
         $pdo->beginTransaction();
         try {
-            $pdo->prepare("INSERT INTO users (full_name, email, password, role_id, status) VALUES (?, ?, ?, ?, 'inactive')")
-                ->execute([$name, $profile['email'], password_hash(bin2hex(random_bytes(24)), PASSWORD_BCRYPT), $roleId]);
+            $pdo->prepare("INSERT INTO users (full_name, email, password, role_id, status) VALUES (?, ?, ?, ?, ?)")
+                ->execute([$name, $profile['email'], password_hash(bin2hex(random_bytes(24)), PASSWORD_BCRYPT), $roleId, $portable ? 'active' : 'inactive']);
             $newId = (int)$pdo->lastInsertId();
             $pdo->prepare('INSERT INTO oauth_identities (user_id, provider, provider_user_id) VALUES (?, ?, ?)')
                 ->execute([$newId, $provider, $profile['id']]);
@@ -137,7 +145,12 @@ function oauth_resolve_user(PDO $pdo, string $provider, array $profile): array {
             error_log('HRMS OAuth create user failed: ' . $e->getMessage());
             return ['status' => 'disabled'];
         }
-        return ['status' => 'pending'];
+        if (!$portable) {
+            return ['status' => 'pending'];
+        }
+        $stmt = $pdo->prepare($select . 'WHERE u.id = ?');
+        $stmt->execute([$newId]);
+        $user = $stmt->fetch();
     }
 
     if ($user['status'] !== 'active') {

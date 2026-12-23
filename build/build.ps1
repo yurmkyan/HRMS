@@ -31,11 +31,11 @@ New-Item -ItemType Directory -Force -Path $app | Out-Null
 $dirs = @('assets', 'attendance', 'config', 'database', 'departments', 'employees', 'includes', 'leave', 'oauth', 'payroll', 'uploads', 'users')
 foreach ($d in $dirs) { Copy-Item (Join-Path $root $d) "$app\$d" -Recurse }
 Remove-Item "$app\config\config.local.php" -Force -ErrorAction SilentlyContinue
-Remove-Item "$app\config\config.portable.php" -Force -ErrorAction SilentlyContinue
+if (-not (Test-Path "$app\config\config.portable.php")) { Write-Warning 'config.portable.php not found: Google login will be disabled' }
 Get-ChildItem "$app\uploads\avatars" -File | Where-Object Name -ne '.gitkeep' | Remove-Item -Force
 $rootFiles = @('captcha.php', 'dashboard.php', 'forgot_password.php', 'index.php', 'login.php', 'logout.php', 'profile.php', 'register.php', 'reset_password.php', 'router.php', 'README.md')
 foreach ($f in $rootFiles) { Copy-Item (Join-Path $root $f) "$app\$f" }
-'1.1.1' | Set-Content "$stage\VERSION" -NoNewline
+'1.1.3' | Set-Content "$stage\VERSION" -NoNewline
 
 Write-Output '== [3/5] Creating payload zip =='
 if (Test-Path $payload) { Remove-Item $payload -Force }
