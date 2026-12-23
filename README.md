@@ -121,3 +121,5 @@ mysql -u root -p hrms_db < database/migration_auth.sql
 
 Используйте как хотите.
 [Privacy Policy](PRIVACY.md)
+
+[Privacy Policy](PRIVACY.md)
