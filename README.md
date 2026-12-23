@@ -120,3 +120,4 @@ mysql -u root -p hrms_db < database/migration_auth.sql
 - Зарплата считается по окладу за период, можно добавлять бонусы и удержания
 
 Используйте как хотите.
+[Privacy Policy](PRIVACY.md)
